@@ -68,11 +68,11 @@ function Index() {
         {isAdmin ? (
           <AdminArea onExit={() => setIsAdmin(false)} />
         ) : (
-          <>
-            <header className="border-b border-border bg-slate-header text-slate-header-foreground">
+          <div className="surface-grid min-h-screen">
+            <header className="border-b border-border bg-ink text-ink-foreground">
               <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-6">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-copper text-copper-foreground">
                     <Scissors className="h-5 w-5" />
                   </span>
                   <div>
@@ -87,7 +87,8 @@ function Index() {
               <div className="gold-rule h-0.5 w-full" />
             </header>
             <SurveyPortal />
-          </>
+          </div>
+
         )}
         <AdminLoginDialog
           open={loginOpen}
