@@ -102,7 +102,7 @@ export function SurveyPortal() {
               </div>
               <span
                 className={cn(
-                  "whitespace-nowrap text-xs font-medium",
+                  "hidden whitespace-nowrap text-xs font-medium md:inline",
                   s === step ? "text-foreground" : "text-muted-foreground",
                 )}
               >
