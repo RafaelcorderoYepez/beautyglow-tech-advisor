@@ -83,34 +83,42 @@ export function SurveyPortal() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-10">
-      {/* Progress */}
-      <div className="mb-8 flex flex-wrap items-center gap-2">
-        {visibleSteps.map((s, i) => (
-          <div key={s} className="flex items-center gap-2">
-            <div
-              className={cn(
-                "flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-colors",
-                s === step
-                  ? "bg-accent text-accent-foreground"
-                  : i < idx
+      {/* Stepper */}
+      <div className="mb-8 space-y-3">
+        <div className="flex items-center justify-between gap-2 overflow-x-auto text-sm">
+          {visibleSteps.map((s, i) => (
+            <div key={s} className="flex shrink-0 items-center gap-2">
+              <div
+                className={cn(
+                  "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors",
+                  s === step
                     ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground",
-              )}
-            >
-              {i < idx ? <Check className="h-4 w-4" /> : s}
+                    : i < idx
+                      ? "bg-copper/20 text-copper"
+                      : "bg-muted text-muted-foreground",
+                )}
+              >
+                {i < idx ? <Check className="h-4 w-4" /> : s}
+              </div>
+              <span
+                className={cn(
+                  "whitespace-nowrap text-xs font-medium",
+                  s === step ? "text-foreground" : "text-muted-foreground",
+                )}
+              >
+                {STEP_LABELS[s - 1]}
+              </span>
             </div>
-            <span
-              className={cn(
-                "text-xs font-medium",
-                s === step ? "text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {STEP_LABELS[s - 1]}
-            </span>
-            {i < visibleSteps.length - 1 && <span className="h-px w-6 bg-border" />}
-          </div>
-        ))}
+          ))}
+        </div>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-muted/60">
+          <div
+            className="h-full rounded-full bg-primary transition-all duration-300"
+            style={{ width: `${((idx + 1) / visibleSteps.length) * 100}%` }}
+          />
+        </div>
       </div>
+
 
       <Card className="shadow-elegant animate-in fade-in-50 duration-300">
         <CardHeader>
