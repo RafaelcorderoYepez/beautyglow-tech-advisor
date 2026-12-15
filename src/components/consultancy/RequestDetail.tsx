@@ -16,6 +16,7 @@ import { buildBlueprint, buildPrd, buildProposal } from "@/lib/consultancy/markd
 import { SPECIALTIES } from "@/lib/consultancy/constants";
 import type { Lead, Pricing } from "@/lib/consultancy/types";
 
+import { printProposal } from "@/lib/proposal-document";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-2">
@@ -54,6 +55,7 @@ const priceFields: { key: keyof Pricing; label: string }[] = [
   { key: "perAiModule", label: "Por módulo IA" },
   { key: "perGateway", label: "Pasarela de pagos" },
   { key: "perAddon", label: "Por add-on web" },
+  { key: "perOther", label: "Por ítem «Otros»" },
 ];
 
 export function RequestDetail({ lead, onBack }: { lead: Lead; onBack: () => void }) {
@@ -65,6 +67,17 @@ export function RequestDetail({ lead, onBack }: { lead: Lead; onBack: () => void
   const prd = useMemo(() => buildPrd(draft), [draft]);
   const blueprint = useMemo(() => buildBlueprint(draft), [draft]);
   const proposal = useMemo(() => buildProposal(draft), [draft]);
+
+  const [docTab, setDocTab] = useState("prd");
+  const printCurrentDoc = () => {
+    const byTab: Record<string, { title: string; md: string }> = {
+      prd: { title: "Website PRD", md: prd },
+      blueprint: { title: "Automation Blueprint", md: blueprint },
+      proposal: { title: "Propuesta Comercial", md: proposal },
+    };
+    const d = byTab[docTab] ?? byTab["proposal"]!;
+    printProposal({ title: d.title, markdown: d.md, sector: "salones_belleza", clientName: s.businessName });
+  };
 
   const setPricing = (patch: Partial<Pricing>) =>
     setDraft((d) => ({ ...d, pricing: { ...d.pricing, ...patch } }));
@@ -89,6 +102,7 @@ export function RequestDetail({ lead, onBack }: { lead: Lead; onBack: () => void
   };
 
   const grouped = SPECIALTIES.filter((sp) => s.specialties.includes(sp.label));
+  const otherSpecialties = s.specialties.filter((x) => x === "Otros" || x.startsWith("Otros:"));
 
   return (
     <div className="mx-auto w-full max-w-[1500px] px-4 py-6">
@@ -108,7 +122,7 @@ export function RequestDetail({ lead, onBack }: { lead: Lead; onBack: () => void
           <Button variant="outline" onClick={save}>
             <Save className="h-4 w-4" /> Guardar
           </Button>
-          <Button variant="outline" onClick={() => window.print()}>
+          <Button variant="outline" onClick={printCurrentDoc}>
             <Download className="h-4 w-4" /> Descargar PDF
           </Button>
           <Button onClick={sendEmail}>
@@ -151,11 +165,17 @@ export function RequestDetail({ lead, onBack }: { lead: Lead; onBack: () => void
               )}
               <Section title="2. Especialidades y servicios">
                 <div className="space-y-2">
-                  {grouped.length === 0 && <p className="text-sm text-muted-foreground">Sin selección</p>}
+                  {grouped.length === 0 && otherSpecialties.length === 0 && <p className="text-sm text-muted-foreground">Sin selección</p>}
                   {grouped.map((g) => (
                     <div key={g.label} className="flex items-center gap-2">
                       <Badge className="bg-primary text-primary-foreground">{g.category}</Badge>
                       <span className="text-sm">{g.label}</span>
+                    </div>
+                  ))}
+                  {otherSpecialties.map((o) => (
+                    <div key={o} className="flex items-center gap-2">
+                      <Badge variant="outline">Otros</Badge>
+                      <span className="text-sm">{o.replace(/^Otros:\s*/, "") || "Sin especificar"}</span>
                     </div>
                   ))}
                 </div>
@@ -288,7 +308,7 @@ export function RequestDetail({ lead, onBack }: { lead: Lead; onBack: () => void
         {/* RIGHT */}
         <Card className="shadow-elegant">
           <CardContent className="p-5">
-            <Tabs defaultValue="prd">
+            <Tabs value={docTab} onValueChange={setDocTab}>
               <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
                 <TabsList>
                   <TabsTrigger value="prd">Website PRD</TabsTrigger>

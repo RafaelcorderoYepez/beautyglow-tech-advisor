@@ -32,6 +32,8 @@ export interface Pricing {
   perAiModule: number;
   perGateway: number;
   perAddon: number;
+  /** Precio por cada ítem "Otros" marcado (opcional: leads antiguos no lo traen). */
+  perOther?: number;
   discountPct: number;
   retainerPct: number;
   overrides: Record<string, number>;
@@ -55,7 +57,7 @@ export const emptySurvey = (): SurveyData => ({
   legalName: "",
   address: "",
   businessPhone: "",
-  businessHours: "",
+  businessHours: "Lun a Vie 09:00–20:00 · Sáb 10:00–14:00",
   valueProposition: "",
   targetAudience: [],
   wantsWeb: true,
@@ -79,6 +81,7 @@ export const defaultPricing = (): Pricing => ({
   perAiModule: 380000,
   perGateway: 220000,
   perAddon: 260000,
+  perOther: 500000,
   discountPct: 0,
   retainerPct: 8,
   overrides: {},

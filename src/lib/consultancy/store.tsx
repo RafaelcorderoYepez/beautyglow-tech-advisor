@@ -6,6 +6,7 @@ import {
   type LeadStatus,
   type SurveyData,
 } from "./types";
+import { submitLead } from "@/lib/lead-sync";
 
 const KEY = "consultoria-leads-v1";
 
@@ -39,6 +40,17 @@ export function LeadsProvider({ children }: { children: ReactNode }) {
   }, [leads]);
 
   const addLead = useCallback((survey: SurveyData) => {
+    submitLead({
+      sector: "salones_belleza",
+      source: "beautyglow-tech-advisor",
+      contact_name: survey.contactName,
+      company_name: survey.businessName,
+      email: survey.contactEmail,
+      phone: survey.contactPhone,
+      wants_website: survey.wantsWeb,
+      wants_automation: survey.wantsAutomation,
+      answers: survey,
+    });
     setLeads((prev) => [
       {
         id: crypto.randomUUID(),

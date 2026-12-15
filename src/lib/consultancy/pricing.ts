@@ -1,4 +1,5 @@
 import type { Lead, Pricing, SurveyData } from "./types";
+import { OTHER_DEFAULT_PRICE, splitOthers } from "@/components/survey-kit";
 
 export interface LineItem {
   key: string;
@@ -15,34 +16,54 @@ export const CLP = (n: number) =>
 
 export function buildLines(survey: SurveyData, pricing: Pricing): LineItem[] {
   const raw: Omit<LineItem, "total">[] = [];
+  const spec = splitOthers(survey.specialties).regular;
+  const addons = splitOthers(survey.addons).regular;
+  const gateways = splitOthers(survey.gateways).regular;
+  const ai = splitOthers(survey.aiModules).regular;
+  const autos = splitOthers(survey.automations).regular;
+  /** Cada "Otros" marcado es una línea aparte, editable por el consultor. */
+  const others = (cat: string, list: string[]) =>
+    splitOthers(list).others.forEach((t, i) =>
+      raw.push({
+        key: `other:${cat}:${i}`,
+        label: `Otros (${cat}): ${t || "sin especificar"}`,
+        qty: 1,
+        unit: pricing.perOther ?? OTHER_DEFAULT_PRICE,
+      }),
+    );
   if (survey.wantsWeb) {
     raw.push({ key: "webBase", label: "Base Sitio Web corporativo (WCAG 2.1 AA)", qty: 1, unit: pricing.webBase });
-    if (survey.specialties.length)
+    if (spec.length)
       raw.push({
         key: "specialties",
         label: "Catálogo de especialidades y servicios",
-        qty: survey.specialties.length,
+        qty: spec.length,
         unit: pricing.perSpecialty,
       });
-    if (survey.addons.length)
-      raw.push({ key: "addons", label: "Add-ons web", qty: survey.addons.length, unit: pricing.perAddon });
-    if (survey.gateways.length)
+    others("especialidad", survey.specialties);
+    if (addons.length) raw.push({ key: "addons", label: "Add-ons web", qty: addons.length, unit: pricing.perAddon });
+    others("add-on", survey.addons);
+    if (gateways.length)
       raw.push({
         key: "gateways",
         label: "Pasarelas de pago / sistema de abonos",
-        qty: survey.gateways.length,
+        qty: gateways.length,
         unit: pricing.perGateway,
       });
-    if (survey.aiModules.length)
-      raw.push({ key: "ai", label: "Módulos de IA", qty: survey.aiModules.length, unit: pricing.perAiModule });
+    others("pasarela de pago", survey.gateways);
+    if (ai.length) raw.push({ key: "ai", label: "Módulos de IA", qty: ai.length, unit: pricing.perAiModule });
+    others("módulo IA", survey.aiModules);
   }
-  if (survey.wantsAutomation && survey.automations.length)
-    raw.push({
-      key: "automation",
-      label: "Automatización operativa",
-      qty: survey.automations.length,
-      unit: pricing.perAutomation,
-    });
+  if (survey.wantsAutomation) {
+    if (autos.length)
+      raw.push({
+        key: "automation",
+        label: "Automatización operativa",
+        qty: autos.length,
+        unit: pricing.perAutomation,
+      });
+    others("automatización", survey.automations);
+  }
 
   return raw.map((l) => ({
     ...l,

@@ -4,12 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
+import { OptionPicker, SurveyHero, SurveyStepper, ToggleRow, heroSubtitle } from "@/components/survey-kit";
 import {
   AI_MODULES,
   AUTOMATION_PROCESSES,
@@ -22,24 +19,6 @@ import {
 } from "@/lib/consultancy/constants";
 import { emptySurvey, type SurveyData } from "@/lib/consultancy/types";
 import { useLeads } from "@/lib/consultancy/store";
-
-function Toggle({ value, onToggle, item }: { value: string[]; onToggle: (v: string) => void; item: string }) {
-  const active = value.includes(item);
-  return (
-    <button
-      type="button"
-      onClick={() => onToggle(item)}
-      className={cn(
-        "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
-        active
-          ? "border-transparent bg-primary text-primary-foreground"
-          : "border-border bg-card text-muted-foreground hover:border-accent hover:text-foreground",
-      )}
-    >
-      {item}
-    </button>
-  );
-}
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -83,39 +62,21 @@ export function SurveyPortal() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-10">
-      {/* Progress */}
-      <div className="mb-8 flex flex-wrap items-center gap-2">
-        {visibleSteps.map((s, i) => (
-          <div key={s} className="flex items-center gap-2">
-            <div
-              className={cn(
-                "flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-colors",
-                s === step
-                  ? "bg-accent text-accent-foreground"
-                  : i < idx
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground",
-              )}
-            >
-              {i < idx ? <Check className="h-4 w-4" /> : s}
-            </div>
-            <span
-              className={cn(
-                "text-xs font-medium",
-                s === step ? "text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {STEP_LABELS[s - 1]}
-            </span>
-            {i < visibleSteps.length - 1 && <span className="h-px w-6 bg-border" />}
-          </div>
-        ))}
+      <SurveyHero
+        title="Diagnóstico tecnológico de su salón"
+        subtitle={heroSubtitle(visibleSteps.length, "salón de belleza")}
+      />
+      <div className="mb-8 mt-8">
+        <SurveyStepper
+          steps={visibleSteps.map((n) => STEP_LABELS[n - 1] ?? "")}
+          current={idx}
+        />
       </div>
 
       <Card className="shadow-elegant animate-in fade-in-50 duration-300">
         <CardHeader>
           <CardTitle className="font-display text-2xl">
-            Paso {idx + 1} de {visibleSteps.length} · {STEP_LABELS[step - 1]}
+            {STEP_LABELS[step - 1]}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -156,46 +117,27 @@ export function SurveyPortal() {
                 <Textarea rows={3} value={data.valueProposition} onChange={(e) => set("valueProposition", e.target.value)} />
               </Field>
               <Field label="Público objetivo">
-                <div className="flex flex-wrap gap-2">
-                  {TARGET_AUDIENCES.map((t) => (
-                    <Toggle key={t} item={t} value={data.targetAudience} onToggle={toggleIn("targetAudience")} />
-                  ))}
-                </div>
+                <OptionPicker options={TARGET_AUDIENCES} value={data.targetAudience} onChange={(v) => set("targetAudience", v)} multiple />
               </Field>
 
-              <div className="flex items-start justify-between gap-4 rounded-xl border border-accent/40 bg-secondary p-4">
-                <div className="flex gap-3">
-                  <Globe className="mt-0.5 h-5 w-5 text-rose-gold" />
-                  <div>
-                    <p className="font-semibold">Solicitar sitio web</p>
-                    <p className="text-sm text-muted-foreground">
-                      Sitio corporativo y comercial con catálogo de servicios, Google Maps, WhatsApp, widget de
-                      accesibilidad WCAG 2.1 AA y add-ons opcionales.
-                    </p>
-                  </div>
-                </div>
-                <Switch checked={data.wantsWeb} onCheckedChange={(v) => set("wantsWeb", v)} />
-              </div>
+              <ToggleRow
+                icon={<Globe className="size-5" />}
+                title="Solicitar sitio web"
+                subtitle="Sitio corporativo y comercial con catálogo de servicios, Google Maps, WhatsApp, widget de accesibilidad WCAG 2.1 AA y add-ons opcionales."
+                checked={data.wantsWeb}
+                onChange={(v) => set("wantsWeb", v)}
+              />
             </div>
           )}
 
           {step === 3 && (
             <div className="space-y-6">
               <Field label="¿Tiene dominio propio?">
-                <RadioGroup
-                  className="flex gap-6"
-                  value={data.hasDomain ? "si" : "no"}
-                  onValueChange={(v) => set("hasDomain", v === "si")}
-                >
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem value="si" id="dom-si" />
-                    <Label htmlFor="dom-si">Sí</Label>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem value="no" id="dom-no" />
-                    <Label htmlFor="dom-no">No</Label>
-                  </div>
-                </RadioGroup>
+                <OptionPicker
+                  options={["Sí", "No"]}
+                  value={data.hasDomain ? "Sí" : "No"}
+                  onChange={(v) => set("hasDomain", v === "Sí")}
+                />
               </Field>
               {data.hasDomain && (
                 <Field label="Dominio actual">
@@ -211,100 +153,51 @@ export function SurveyPortal() {
                 </Field>
               </div>
               <Field label="Tono de marca">
-                <div className="flex flex-wrap gap-2">
-                  {BRAND_TONES.map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => set("brandTone", t)}
-                      className={cn(
-                        "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
-                        data.brandTone === t
-                          ? "border-transparent bg-primary text-primary-foreground"
-                          : "border-border bg-card text-muted-foreground hover:border-accent hover:text-foreground",
-                      )}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
+                <OptionPicker options={BRAND_TONES} value={data.brandTone} onChange={(v) => set("brandTone", v)} />
               </Field>
             </div>
           )}
 
           {step === 4 && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {SPECIALTIES.map((s) => (
-                <label
-                  key={s.label}
-                  className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:border-accent"
-                >
-                  <Checkbox
-                    checked={data.specialties.includes(s.label)}
-                    onCheckedChange={() => toggleIn("specialties")(s.label)}
-                  />
-                  <span className="text-sm">{s.label}</span>
-                </label>
-              ))}
-            </div>
+            <OptionPicker
+              options={SPECIALTIES.map((x) => x.label)}
+              value={data.specialties}
+              onChange={(v) => set("specialties", v)}
+              multiple
+              cols={2}
+            />
           )}
 
           {step === 5 && (
             <div className="space-y-6">
               <Field label="Add-ons web">
-                <div className="flex flex-wrap gap-2">
-                  {WEB_ADDONS.map((a) => (
-                    <Toggle key={a} item={a} value={data.addons} onToggle={toggleIn("addons")} />
-                  ))}
-                </div>
+                <OptionPicker options={WEB_ADDONS} value={data.addons} onChange={(v) => set("addons", v)} multiple />
               </Field>
               <Field label="Pasarelas de pago / abonos">
-                <div className="flex flex-wrap gap-2">
-                  {PAYMENT_GATEWAYS.map((a) => (
-                    <Toggle key={a} item={a} value={data.gateways} onToggle={toggleIn("gateways")} />
-                  ))}
-                </div>
+                <OptionPicker options={PAYMENT_GATEWAYS} value={data.gateways} onChange={(v) => set("gateways", v)} multiple />
               </Field>
               <Field label="Módulos de IA">
-                <div className="flex flex-wrap gap-2">
-                  {AI_MODULES.map((a) => (
-                    <Toggle key={a} item={a} value={data.aiModules} onToggle={toggleIn("aiModules")} />
-                  ))}
-                </div>
+                <OptionPicker options={AI_MODULES} value={data.aiModules} onChange={(v) => set("aiModules", v)} multiple />
               </Field>
             </div>
           )}
 
           {step === 6 && (
             <div className="space-y-6">
-              <div className="flex items-start justify-between gap-4 rounded-xl border border-accent/40 bg-secondary p-4">
-                <div className="flex gap-3">
-                  <Cpu className="mt-0.5 h-5 w-5 text-rose-gold" />
-                  <div>
-                    <p className="font-semibold">Solicitar Automatización Operativa</p>
-                    <p className="text-sm text-muted-foreground">
-                      Diagnóstico de cuellos de botella y roadmap modular por fases: SII, Pago de Comisiones a
-                      Estilistas, Fintoc, Inventario de Insumos, Previred.
-                    </p>
-                  </div>
-                </div>
-                <Switch checked={data.wantsAutomation} onCheckedChange={(v) => set("wantsAutomation", v)} />
-              </div>
+              <ToggleRow
+                icon={<Cpu className="size-5" />}
+                title="Solicitar Automatización Operativa"
+                subtitle="Diagnóstico de cuellos de botella y roadmap modular por fases: SII, Pago de Comisiones a Estilistas, Fintoc, Inventario de Insumos, Previred."
+                checked={data.wantsAutomation}
+                onChange={(v) => set("wantsAutomation", v)}
+              />
               {data.wantsAutomation && (
-                <div className="grid gap-3">
-                  {AUTOMATION_PROCESSES.map((p) => (
-                    <label
-                      key={p}
-                      className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:border-accent"
-                    >
-                      <Checkbox
-                        checked={data.automations.includes(p)}
-                        onCheckedChange={() => toggleIn("automations")(p)}
-                      />
-                      <span className="text-sm">{p}</span>
-                    </label>
-                  ))}
-                </div>
+                <OptionPicker
+                  options={AUTOMATION_PROCESSES}
+                  value={data.automations}
+                  onChange={(v) => set("automations", v)}
+                  multiple
+                />
               )}
             </div>
           )}
