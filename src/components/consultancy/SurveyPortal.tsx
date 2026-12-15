@@ -101,20 +101,20 @@ export function SurveyPortal() {
                   <Input value={data.businessName} onChange={(e) => set("businessName", e.target.value)} placeholder="Studio Belleza Providencia" />
                 </Field>
                 <Field label="Razón social">
-                  <Input value={data.legalName} onChange={(e) => set("legalName", e.target.value)} />
+                  <Input value={data.legalName} onChange={(e) => set("legalName", e.target.value)} placeholder="Studio Belleza Providencia SpA" />
                 </Field>
                 <Field label="Dirección">
                   <Input value={data.address} onChange={(e) => set("address", e.target.value)} placeholder="Av. Providencia 1234, Santiago" />
                 </Field>
                 <Field label="Teléfono empresa">
-                  <Input type="tel" value={data.businessPhone} onChange={(e) => set("businessPhone", e.target.value)} />
+                  <Input type="tel" value={data.businessPhone} onChange={(e) => set("businessPhone", e.target.value)} placeholder="+56 2 2345 6789" />
                 </Field>
                 <Field label="Horario de atención">
                   <Input value={data.businessHours} onChange={(e) => set("businessHours", e.target.value)} placeholder="Lun a Sáb 10:00 - 20:00" />
                 </Field>
               </div>
               <Field label="Propuesta de valor / concepto">
-                <Textarea rows={3} value={data.valueProposition} onChange={(e) => set("valueProposition", e.target.value)} />
+                <Textarea rows={3} value={data.valueProposition} onChange={(e) => set("valueProposition", e.target.value)} placeholder="Ej.: Estilismo de autor, cuidado capilar sostenible y atención personalizada" />
               </Field>
               <Field label="Público objetivo">
                 <OptionPicker options={TARGET_AUDIENCES} value={data.targetAudience} onChange={(v) => set("targetAudience", v)} multiple />
