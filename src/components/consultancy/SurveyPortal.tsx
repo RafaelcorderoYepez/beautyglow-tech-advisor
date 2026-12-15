@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { OptionPicker, SurveyHero, SurveyStepper, ToggleRow, heroSubtitle } from "@/components/survey-kit";
+import { OptionPicker, PALETTE_CUSTOM_LABEL, PALETTE_PRESETS, SurveyHero, SurveyStepper, ToggleRow, heroSubtitle } from "@/components/survey-kit";
 import {
   AI_MODULES,
   AUTOMATION_PROCESSES,
@@ -148,10 +148,10 @@ export function SurveyPortal() {
                 <Field label="Correo corporativo">
                   <Input type="email" value={data.companyEmail} onChange={(e) => set("companyEmail", e.target.value)} />
                 </Field>
-                <Field label="Paleta de colores">
-                  <Input value={data.colorPalette} onChange={(e) => set("colorPalette", e.target.value)} placeholder="Rosa Gold y Blanco / Negro Mate y Dorado" />
-                </Field>
               </div>
+              <Field label="Paleta de colores">
+                <OptionPicker options={PALETTE_PRESETS} value={data.colorPalette} onChange={(v) => set("colorPalette", v)} custom={PALETTE_CUSTOM_LABEL} />
+              </Field>
               <Field label="Tono de marca">
                 <OptionPicker options={BRAND_TONES} value={data.brandTone} onChange={(v) => set("brandTone", v)} />
               </Field>

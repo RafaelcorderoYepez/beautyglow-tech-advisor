@@ -8,10 +8,10 @@ export const TARGET_AUDIENCES = [
 ] as const;
 
 export const BRAND_TONES = [
-  "Elegante / Glamuroso",
-  "Moderno / Minimalista",
-  "Cálido / Familiar",
-  "Urbano / Trend",
+  "Tradicional / Formal",
+  "Moderno / Cercano",
+  "Técnico / Experto",
+  "Cálido / Consultivo",
 ] as const;
 
 export const SPECIALTIES = [
