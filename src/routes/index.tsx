@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { LogOut, Scissors, ShieldCheck } from "lucide-react";
+import { LogOut, Scissors } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SurveyHeader, headerButtonClass } from "@/components/survey-kit";
 import { LeadsProvider, useLeads } from "@/lib/consultancy/store";
@@ -78,11 +78,6 @@ function Index() {
               icon={<Scissors className="size-5" />}
               title="Consultoría Tecnológica"
               subtitle="Para Salones de Belleza y Peluquerías"
-              right={
-                <Button variant="outline" size="sm" className={headerButtonClass} onClick={() => setIsAdmin(true)}>
-                  <ShieldCheck className="size-4" /> Admin
-                </Button>
-              }
             />
             <SurveyPortal />
           </div>
