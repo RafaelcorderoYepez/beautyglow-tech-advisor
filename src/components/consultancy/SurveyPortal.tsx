@@ -56,6 +56,10 @@ export function SurveyPortal() {
       toast.error("Ingrese el nombre del salón.");
       return;
     }
+    if (step === 3 && !data.brandTone) {
+      toast.error("Seleccione el tono de marca.");
+      return;
+    }
     if (step === 3 && data.hasDomain && !data.domainUrl.trim()) {
       toast.error("Indique el dominio actual.");
       return;
