@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { Check, ChevronLeft, ChevronRight, Cpu, Globe, Send, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,7 +47,17 @@ export function SurveyPortal() {
 
   const visibleSteps = data.wantsWeb ? [1, 2, 3, 4, 5, 6] : [1, 2, 6];
   const idx = visibleSteps.indexOf(step);
-  const next = () => setStep(visibleSteps[Math.min(idx + 1, visibleSteps.length - 1)] ?? step);
+  const next = () => {
+    if (step === 1 && (!data.contactName.trim() || !/\S+@\S+\.\S+/.test(data.contactEmail))) {
+      toast.error("Complete el nombre y un email de contacto válido.");
+      return;
+    }
+    if (step === 2 && !data.businessName.trim()) {
+      toast.error("Ingrese el nombre del salón.");
+      return;
+    }
+    setStep(visibleSteps[Math.min(idx + 1, visibleSteps.length - 1)] ?? step);
+  };
   const back = () => setStep(visibleSteps[Math.max(idx - 1, 0)] ?? step);
 
   const submit = () => {
