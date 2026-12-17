@@ -56,8 +56,16 @@ export function SurveyPortal() {
       toast.error("Ingrese el nombre del salón.");
       return;
     }
+    if (step === 2 && data.targetAudience.length === 0) {
+      toast.error("Seleccione al menos un público objetivo.");
+      return;
+    }
     if (step === 3 && !data.brandTone) {
       toast.error("Seleccione el tono de marca.");
+      return;
+    }
+    if (step === 3 && !data.colorPalette.trim()) {
+      toast.error("Elija una paleta de colores o escriba su combinación.");
       return;
     }
     if (step === 3 && data.hasDomain && !data.domainUrl.trim()) {
