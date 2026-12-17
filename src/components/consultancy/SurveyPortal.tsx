@@ -56,6 +56,10 @@ export function SurveyPortal() {
       toast.error("Ingrese el nombre del salón.");
       return;
     }
+    if (step === 3 && data.hasDomain && !data.domainUrl.trim()) {
+      toast.error("Indique el dominio actual.");
+      return;
+    }
     setStep(visibleSteps[Math.min(idx + 1, visibleSteps.length - 1)] ?? step);
   };
   const back = () => setStep(visibleSteps[Math.max(idx - 1, 0)] ?? step);
